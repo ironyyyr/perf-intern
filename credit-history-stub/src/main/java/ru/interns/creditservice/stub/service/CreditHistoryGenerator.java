@@ -30,9 +30,10 @@ public class CreditHistoryGenerator {
     }
 
     List<ExternalCreditRecord> generate(UUID clientId, int requestSecond) {
-        int historyVariant = requestSecond == ALTERNATIVE_HISTORY_SECOND
-                ? ALTERNATIVE_HISTORY_VARIANT
-                : REGULAR_HISTORY_VARIANT;
+//        int historyVariant = requestSecond == ALTERNATIVE_HISTORY_SECOND
+//                ? ALTERNATIVE_HISTORY_VARIANT
+//                : REGULAR_HISTORY_VARIANT;
+        int historyVariant = REGULAR_HISTORY_VARIANT;
         return buildHistory(clientId, historyVariant);
     }
 
