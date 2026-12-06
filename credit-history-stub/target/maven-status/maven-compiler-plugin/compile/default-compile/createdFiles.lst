@@ -1,0 +1,9 @@
+ru\interns\creditservice\stub\service\CreditHistoryGenerator.class
+ru\interns\creditservice\stub\messaging\CreditHistoryMessages.class
+ru\interns\creditservice\stub\CreditHistoryStubApplication.class
+ru\interns\creditservice\stub\service\CreditHistoryStubListener.class
+ru\interns\creditservice\stub\messaging\CreditHistoryMessages$CreditHistoryRequestMessage.class
+ru\interns\creditservice\stub\config\JacksonConfig.class
+ru\interns\creditservice\stub\messaging\CreditHistoryMessages$CreditHistoryResponseMessage.class
+ru\interns\creditservice\stub\service\DeterministicHash.class
+ru\interns\creditservice\stub\messaging\CreditHistoryMessages$ExternalCreditRecord.class

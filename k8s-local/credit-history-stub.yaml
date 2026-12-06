@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: credit-history-stub
+  labels:
+    app: credit-history-stub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: credit-history-stub
+  template:
+    metadata:
+      labels:
+        app: credit-history-stub
+    spec:
+      containers:
+        - name: credit-history-stub
+          image: credit-service/credit-history-stub:local
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8082
+          env:
+            - name: SERVER_PORT
+              value: "8082"
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka:9092"
+            - name: SPRING_KAFKA_CONSUMER_GROUP_ID
+              value: "credit-history-stub"
+            - name: APP_KAFKA_CREDIT_HISTORY_REQUEST_TOPIC
+              value: "credit-history-request"
+            - name: APP_KAFKA_CREDIT_HISTORY_RESPONSE_TOPIC
+              value: "credit-history-response"
+            - name: APP_CREDIT_HISTORY_SEED
+              value: "training-seed"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: credit-history-stub
+spec:
+  selector:
+    app: credit-history-stub
+  ports:
+    - name: http
+      port: 8082
+      targetPort: 8082

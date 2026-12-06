@@ -1,0 +1,26 @@
+services:
+  postgres:
+    cpus: 0.128
+    mem_limit: 128m
+
+  kafka:
+    cpus: 0.128
+    mem_limit: 128m
+
+  backend-service:
+    cpus: 0.128
+    mem_limit: 128m
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx128m
+
+  credit-history-stub:
+    cpus: 0.128
+    mem_limit: 128m
+    environment:
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx128m
+      APP_CREDIT_HISTORY_SEED: training-seed
+      APP_CREDIT_HISTORY_TIME_UNIT: SECOND
+
+  frontend-service:
+    cpus: 0.064
+    mem_limit: 64m

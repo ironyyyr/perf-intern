@@ -1,0 +1,35 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam defaultTextAlignment center
+
+title Высокоуровневая архитектура тестового приложения
+
+actor "Пользователь" as User
+
+rectangle "Frontend Microservice\n(Java)" as Front
+rectangle "Backend Microservice\n(Java)" as Back
+
+database "PostgreSQL" as DB
+queue "Kafka" as Kafka
+
+rectangle "Скрипт НТ\nзагрузка маркетинговых\nпредложений" as LoadScript
+
+rectangle "Внешняя система\nкредитной истории\n(заглушка)" as CreditHistoryStub
+
+User --> Front : HTTP
+Front --> Back : HTTP
+Back --> DB : SQL
+
+LoadScript --> Kafka : publish\nмаркетинговые предложения
+Kafka --> Back : consume\nмаркетинговые предложения
+
+Back --> Kafka : publish запрос\nкредитной истории
+Kafka --> CreditHistoryStub : consume запрос
+
+CreditHistoryStub --> Kafka : publish ответ\nс кредитной историей
+Kafka --> Back : consume ответ\nс кредитной историей
+
+@enduml

@@ -1,0 +1,46 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam defaultTextAlignment center
+
+title Детальная схема фронтального функционала
+
+actor "Пользователь" as User
+
+package "Frontend Microservice\n(Java)" as Frontend {
+    rectangle "Страница логина" as LoginPage
+    rectangle "Главная страница" as MainPage
+
+    rectangle "Форма поиска и просмотра заявок" as ApplicationsForm
+
+    rectangle "Действие:\nзагрузить список\nвсех заявок" as LoadAllAction
+    rectangle "Действие:\nнайти конкретную\nзаявку" as FindAction
+    rectangle "Действие:\nзавести новую\nзаявку" as CreateAction
+}
+
+package "Backend Microservice\n(Java)" as Backend {
+    rectangle "Auth API" as AuthApi
+    rectangle "Applications API" as ApplicationsApi
+}
+
+User --> LoginPage : открывает приложение
+LoginPage --> AuthApi : POST /login
+AuthApi --> LoginPage : auth result / token
+
+LoginPage --> MainPage : успешный логин
+
+MainPage --> ApplicationsForm : отображает форму\nработы с заявками
+
+ApplicationsForm --> LoadAllAction : выбрать\n\"Все заявки\"
+ApplicationsForm --> FindAction : указать ID заявки
+ApplicationsForm --> CreateAction : заполнить новую заявку
+
+LoadAllAction --> ApplicationsApi : GET /applications
+FindAction --> ApplicationsApi : GET /applications/{id}
+CreateAction --> ApplicationsApi : POST /applications
+
+ApplicationsApi --> ApplicationsForm : результат операции
+
+@enduml

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Application Result</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <meta http-equiv="refresh" content="3" th:if="${pendingDecision}">
+</head>
+<body>
+<div class="container narrow">
+    <a href="/home">Назад</a>
+    <h1>Статус заявки</h1>
+    <div class="card">
+        <p class="status-banner pending" th:if="${pendingDecision}">
+            Заявка ожидает ответ из БКИ. Страница обновляется автоматически каждые 3 секунды.
+        </p>
+        <p><strong>ID заявки:</strong> <span th:text="${applicationView.applicationUuid}"></span></p>
+        <p><strong>Клиент:</strong> <span th:text="${applicationView.customerName}"></span></p>
+        <p><strong>Продукт:</strong> <span th:text="${applicationView.product}"></span></p>
+        <p><strong>Сумма:</strong> <span th:text="${applicationView.requestedAmount}"></span></p>
+        <p><strong>Срок:</strong> <span th:text="${applicationView.requestedTerm}"></span></p>
+        <p><strong>Статус:</strong> <span th:text="${applicationView.status}"></span></p>
+        <p><strong>Дата открытия:</strong> <span th:text="${applicationView.creditOpenDate} ?: '—'"></span></p>
+        <p><strong>Дата закрытия:</strong> <span th:text="${applicationView.creditCloseDate} ?: '—'"></span></p>
+        <p><strong>Внешних кредитов:</strong> <span th:text="${applicationView.externalCreditsCount} ?: 'ожидается ответ БКИ'"></span></p>
+        <p><strong>Комментарий:</strong> <span th:text="${applicationView.decisionReason} ?: 'Заявка отправлена в БКИ'"></span></p>
+    </div>
+</div>
+</body>
+</html>

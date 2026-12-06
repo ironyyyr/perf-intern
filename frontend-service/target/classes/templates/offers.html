@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Offers</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div class="container">
+    <a href="/home">Назад</a>
+    <h1>Мои предодобренные предложения</h1>
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>Сумма</th>
+                <th>Платеж</th>
+                <th>Срок</th>
+                <th>Действие</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(offers)}">
+                <td colspan="4">Нет доступных предложений</td>
+            </tr>
+            <tr th:each="offer : ${offers}">
+                <td th:text="${offer.creditAmount}"></td>
+                <td th:text="${offer.paymentAmount}"></td>
+                <td th:text="${offer.creditTerm + ' мес.'}"></td>
+                <td>
+                    <a th:href="@{/applications/new(offerId=${offer.preapprovedOfferUuid})}">Оформить заявку</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

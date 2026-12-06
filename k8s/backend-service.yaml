@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-service
+  labels:
+    app: backend-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend-service
+  template:
+    metadata:
+      labels:
+        app: backend-service
+    spec:
+      containers:
+        - name: backend-service
+          image: credit-service/backend-service:local
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8081
+          env:
+            - name: SERVER_PORT
+              value: "8081"
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:postgresql://host.docker.internal:29093/creditscoring"
+            - name: SPRING_DATASOURCE_USERNAME
+              value: "credit_user"
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: "credit_password"
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              value: "host.docker.internal:29094"
+            - name: SPRING_KAFKA_CONSUMER_GROUP_ID
+              value: "backend-service-k8s"
+            - name: APP_KAFKA_CREDIT_HISTORY_REQUEST_TOPIC
+              value: "credit-history-request"
+            - name: APP_KAFKA_CREDIT_HISTORY_RESPONSE_TOPIC
+              value: "credit-history-response"
+            - name: APP_KAFKA_PREAPPROVED_OFFER_TOPIC
+              value: "preapproved-offer"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: backend-service
+  ports:
+    - name: http
+      port: 30081
+      targetPort: 8081

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<div class="container narrow">
+    <h1>Учебный кредитный сервис</h1>
+    <p>Используйте `intern / intern123` или `admin / admin123`.</p>
+    <form th:action="@{/login}" th:object="${loginForm}" method="post" class="card">
+        <label>Логин
+            <input type="text" th:field="*{username}">
+        </label>
+        <label>Пароль
+            <input type="password" th:field="*{password}">
+        </label>
+        <button type="submit">Войти</button>
+    </form>
+    <p class="error" th:if="${error}" th:text="${error}"></p>
+</div>
+</body>
+</html>

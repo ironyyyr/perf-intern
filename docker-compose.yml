@@ -1,0 +1,120 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: credit-postgres
+    cpus: 0.256
+    mem_limit: 256m
+    environment:
+      POSTGRES_DB: creditscoring
+      POSTGRES_USER: credit_user
+      POSTGRES_PASSWORD: credit_password
+    ports:
+      - "29093:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U credit_user -d creditscoring"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  kafka:
+    image: apache/kafka:3.9.1
+    container_name: credit-kafka
+    cpus: 0.256
+    mem_limit: 256m
+    ports:
+      - "29092:29092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1  
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+      CLUSTER_ID: QmFzZTY0Q2x1c3RlcklkMQ
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  backend-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend-service
+    image: credit-service/backend-service:local
+    container_name: credit-backend
+    cpus: 0.256
+    mem_limit: 256m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8081
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/creditscoring
+      SPRING_DATASOURCE_USERNAME: credit_user
+      SPRING_DATASOURCE_PASSWORD: credit_password
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_KAFKA_CONSUMER_GROUP_ID: backend-service
+      APP_KAFKA_CREDIT_HISTORY_REQUEST_TOPIC: credit-history-request
+      APP_KAFKA_CREDIT_HISTORY_RESPONSE_TOPIC: credit-history-response
+      APP_KAFKA_PREAPPROVED_OFFER_TOPIC: preapproved-offer
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx128m
+    ports:
+      - "8081:8081"
+
+  credit-history-stub:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: credit-history-stub
+    image: credit-service/credit-history-stub:local
+    container_name: credit-history-stub
+    cpus: 0.256
+    mem_limit: 256m
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8082
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      SPRING_KAFKA_CONSUMER_GROUP_ID: credit-history-stub
+      APP_KAFKA_CREDIT_HISTORY_REQUEST_TOPIC: credit-history-request
+      APP_KAFKA_CREDIT_HISTORY_RESPONSE_TOPIC: credit-history-response
+      APP_CREDIT_HISTORY_SEED: training-seed
+      JAVA_TOOL_OPTIONS: -Xms128m -Xmx128m
+    ports:
+      - "8082:8082"
+
+  frontend-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: frontend-service
+    image: credit-service/frontend-service:local
+    container_name: credit-frontend
+    cpus: 0.128
+    mem_limit: 128m
+    depends_on:
+      backend-service:
+        condition: service_started
+    environment:
+      SERVER_PORT: 8080
+      APP_BACKEND_BASE_URL: http://backend-service:8081
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres-data:

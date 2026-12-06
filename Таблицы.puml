@@ -1,0 +1,89 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultTextAlignment left
+
+title ER-схема БД creditscoring с комментариями к полям
+
+package "schema: creditscoring" {
+
+    entity "Customer\nДанные о клиенте" as customer {
+        * customer_uuid : UUID <<PK>>
+          -- UUID клиента
+        --
+        last_name : varchar
+          -- Фамилия клиента
+        first_name : varchar
+          -- Имя клиента
+        middle_name : varchar
+          -- Отчество клиента
+        birth_date : date
+          -- Дата рождения клиента
+        passport_series : varchar
+          -- Серия паспорта клиента
+        passport_number : varchar
+          -- Номер паспорта клиента
+    }
+
+    entity "Credithistory\nВнешняя кредитная история" as credithistory {
+        * external_credit_uuid : UUID <<PK>>
+          -- UUID внешнего кредита
+        --
+        customer_uuid : UUID <<FK>>
+          -- UUID клиента
+        credit_open_date : date
+          -- Дата открытия кредита
+        credit_close_date : date
+          -- Дата закрытия кредита
+        is_active : boolean
+          -- Флаг активного кредита
+        credit_amount : numeric
+          -- Размер кредита
+        payment_amount : numeric
+          -- Размер платежа
+    }
+
+    entity "Loanstatus\nКредиты, выданные нашей системой" as loanstatus {
+        * internal_credit_uuid : UUID <<PK>>
+          -- UUID нашего кредита
+        --
+        customer_uuid : UUID <<FK>>
+          -- UUID клиента
+        product : varchar
+          -- Кредитный продукт
+        credit_start_date : date
+          -- Дата начала кредита
+        credit_end_date : date
+          -- Дата конца кредита
+        payment_amount : numeric
+          -- Размер платежа
+        credit_amount : numeric
+          -- Размер кредита
+        is_approved : boolean
+          -- Флаг одобрения кредита
+    }
+
+    entity "Preapp\nПредодобренные предложения" as preapp {
+        * preapproved_offer_uuid : UUID <<PK>>
+          -- UUID предодобренного предложения
+        --
+        customer_uuid : UUID <<FK>>
+          -- UUID клиента
+        credit_amount : numeric
+          -- Сумма кредита
+        payment_amount : numeric
+          -- Размер платежа
+        credit_term : integer
+          -- Срок кредита
+        is_accepted : boolean
+          -- Флаг принятия предложения
+    }
+}
+
+customer ||--o{ credithistory : "1 клиент — N внешних кредитов"
+customer ||--o{ loanstatus : "1 клиент — N кредитов нашей системы"
+customer ||--o{ preapp : "1 клиент — N предодобренных предложений"
+
+@enduml
